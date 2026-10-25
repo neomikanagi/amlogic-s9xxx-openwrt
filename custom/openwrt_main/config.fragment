@@ -41,12 +41,6 @@
 # CONFIG_PACKAGE_luci-i18n-frps-zh-cn is not set
 # CONFIG_PACKAGE_frps is not set
 
-# Dynamic DNS (ddns-scripts + LuCI frontend)
-# CONFIG_PACKAGE_luci-app-ddns is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-zh-cn is not set
-# CONFIG_PACKAGE_ddns-scripts is not set
-# CONFIG_PACKAGE_ddns-scripts-services is not set
-
 # Attended sysupgrade: would offer official armsr images, which do not boot on these boxes.
 # Firmware updates are the sysupgrade.img.gz of this repository (see README).
 # CONFIG_PACKAGE_luci-app-attendedsysupgrade is not set
@@ -55,8 +49,8 @@
 
 # Chosen on purpose by upstream, although samba/ttyd depended on them as well.
 #!keep attr
-# ip-full is required below (HomeProxy's tun route), although ddns-scripts depended on it too.
-# Without this, prune-orphans drops ip-full (plus libbpf/libelf) once ddns-scripts is gone.
+# HomeProxy's tun route needs ip-full. prune-orphans only sees upstream-selected
+# users, not fragment-added HomeProxy, so keep it even if other users come and go.
 #!keep ip-full
 
 # ------------------------------------------------------------------- added ---

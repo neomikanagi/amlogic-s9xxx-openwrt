@@ -2,6 +2,13 @@
 
 > Cursor / Claude Code / Pi 共用。换棒时在**最上面**追加一条。
 
+## 2026-10-25 — pi → 无（恢复动态 DNS，已推 origin/main）
+
+- **状态：** 已恢复并推送 `origin/main`。包选择变了，现有 Release 仍是去 DDNS 的镜像，须完整编译才进固件；真机未验收。
+- **改了：** 删掉 `config.fragment` 对 DDNS 四项的 `not set`（回上游 `=y`）；`packages.check` 去掉 forbid、改成 require；README 删除清单去掉动态 DNS。`#!keep ip-full` 仍留（HomeProxy 需要，prune-orphans 看不见 fragment 加的包）。
+- **为什么·思路：** 用户要开回动态 DNS。上游 `config/openwrt_main/config` 本来就是 `luci-app-ddns` / `luci-i18n-ddns-zh-cn` / `ddns-scripts` / `ddns-scripts-services=y`，其余 provider 仍是 not set。require 防止再被 overlay 误关。不能 repack。
+- **请你：** 无。不要还原：DDNS 四项 require、`#!keep ip-full`。
+
 ## 2026-10-13 — pi → 无（去 DDNS 构建挂因查明：ip-full 被当孤立包 drop，已加 keep 重编）
 
 - **状态：** 去 DDNS 的 Build `38277690985` 在 `Load custom configuration` 挂（7m，`required package is missing: ip-full`）；已加 `#!keep ip-full` 并推送，需重触发全编译。真机未验收。
