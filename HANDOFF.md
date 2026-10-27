@@ -2,6 +2,14 @@
 
 > Cursor / Claude Code / Pi 共用。换棒时在**最上面**追加一条。
 
+## 2026-10-27 — pi → 无（Docker 升级保留，live 已部署）
+
+- **状态：** 10.1 / 11.1 已对齐 p3/docker、appdata、stacks；Dabbsson 唯一桥已在 iwami 11.1，Unraid 旧桥停止且禁自启。无需刷机。
+- **改了：** 新 `files/lib/upgrade/keep.d/router-docker` 保留 daemon 配置、自启链接、已有下载代理与自身；不将 /mnt 数据打入配置包。README 增加布局说明。live 10.1 移除原整 p3 备份条目，其余站点配置未改。
+- **验收：** 两台真实 `sysupgrade -l` / 临时 `sysupgrade -b` 均包含 Docker 必需配置与启用链接、排除 /mnt；包约 570 KB，验证后删除。运行 hook 只写 p1/p2；本轮未实际刷机、未启动固件构建或推送。live keep 文件会备份自身，不依赖先升级到新源码镜像。
+- **保留：** 前序 DDNS、mesh 包、内核选择未改；新增覆盖层也受现有成品 files 校验覆盖。Dabbsson 28 项测试、无 MQTT 实机轮询、HA 双向控制与容器重启通过；未动路由、DNS、防火墙、Docker daemon 或 sing-box。
+- **请你：** 无。不要把整个 p3 放回 sysupgrade 配置清单；重装或重新分区仍需独立数据备份。
+
 ## 2026-10-27 — pi → 无（补组网所需包，已推 origin/main）
 
 - **状态：** 已改并推送。包选择变了，须完整编译才进固件；真机未验收（现网 op0/op1 靠后装的 python3-light 等包运行，见 network-baseline 的 site-to-site/HANDOFF.md）。

@@ -1,0 +1,10 @@
+# Container layers and application data live on the separate p3 data partition.
+# The single-rootfs sysupgrade writes p1/p2 only: do NOT archive /mnt here.
+# Preserve the small rootfs configuration and enablement needed to reuse p3.
+/etc/config/dockerd
+/etc/docker/
+/etc/rc.d/S99dockerd
+/etc/init.d/docker-ipv4-proxy
+/etc/rc.d/S90docker-ipv4-proxy
+/usr/local/bin/docker-ipv4-proxy.py
+/lib/upgrade/keep.d/router-docker

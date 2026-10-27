@@ -40,6 +40,12 @@ LuCI 的 *Amlogic Service → Online Update* 同样可用（指向本仓库的 R
 升级时的细节（`files/lib/upgrade/platform.sh`）：只接受**同机型**镜像（机型名读自 gzip 头里的原文件名，所以不要重新压缩镜像；强制用 `sysupgrade -F`）；
 Amlogic + eMMC 时把镜像里 USB/SD 风格的 boot 分区转成 eMMC 风格并保留安装时选的 DTB；配置直接还原进新 rootfs，重新生成 `.snapshots/etc-000`（`firstboot` 出厂重置仍可用）。
 
+## Docker 数据与升级保留
+
+单 rootfs 的 Phicomm N1：引擎 `/mnt/mmcblk2p3/docker/`，业务持久数据 `/mnt/mmcblk2p3/appdata/<服务>/`，部署文件 `/mnt/mmcblk2p3/stacks/<服务>/`。三者都在独立 p3，正常同机型 sysupgrade 原地保留；不得把镜像或业务数据目录列入 `/etc/sysupgrade.conf`，避免把整个分区塞进内存配置包。
+
+`files/lib/upgrade/keep.d/router-docker` 仅保留 dockerd 配置、自启链接、已有 Docker 下载代理及 keep 清单自身。两台现场路由器采用相同布局。升级仍须选择保留配置；数据独立备份，重装、格式化或重新分区不在此保证范围。
+
 ## 默认配置
 
 | 项 | 值 |
