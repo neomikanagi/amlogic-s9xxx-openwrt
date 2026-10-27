@@ -2,6 +2,14 @@
 
 > Cursor / Claude Code / Pi 共用。换棒时在**最上面**追加一条。
 
+## 2026-10-27 — pi → 无（补组网所需包，已推 origin/main）
+
+- **状态：** 已改并推送。包选择变了，须完整编译才进固件；真机未验收（现网 op0/op1 靠后装的 python3-light 等包运行，见 network-baseline 的 site-to-site/HANDOFF.md）。
+- **改了：** config.fragment 新增组网钉死五项：kmod-wireguard、wireguard-tools、python3-light、ucode、ucode-mod-fs；packages.check 新增一行 require 同五项。HomeProxy/sing-box 本来已在 fragment 里，这次只补独立组网服务（/etc/site-to-site）需要的部分。
+- **为什么·思路：** 用户要求把现在这套（HomeProxy + 独立 WG 组网）需要的包固化进固件。查上游 .config：wireguard 与 ucode 系列本来就是 =y，真正缺的是 python3-light（router-control.py 用）；钉死是防上游改选或 prune-orphans 误杀（参照 #!keep ip-full 的教训，这次用 require 在构建前拦截）。
+- **请你：** 下次完整编译后看 verify-image.sh 的 require 是否全过、镜像里 wg/python3 可用。不要还原这五行 CONFIG 与 require。
+
+
 ## 2026-10-25 — pi → 无（恢复动态 DNS，已推 origin/main）
 
 - **状态：** 已恢复并推送 `origin/main`。包选择变了，现有 Release 仍是去 DDNS 的镜像，须完整编译才进固件；真机未验收。

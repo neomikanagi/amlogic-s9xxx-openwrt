@@ -84,3 +84,13 @@ CONFIG_PACKAGE_dnsmasq-full=y
 CONFIG_PACKAGE_kmod-tcp-bbr=y
 CONFIG_PACKAGE_kmod-zram=y
 CONFIG_PACKAGE_zram-swap=y
+
+# Site-to-site mesh (standalone service next to HomeProxy, see network-baseline):
+# kernel WG interfaces + wg tool, python3 for /etc/site-to-site/router-control.py,
+# ucode-mod-fs for the siteguard endpoint reader. Upstream already selects the
+# wireguard/ucode lines today; pinned here so an upstream change cannot drop them.
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_python3-light=y
+CONFIG_PACKAGE_ucode=y
+CONFIG_PACKAGE_ucode-mod-fs=y
