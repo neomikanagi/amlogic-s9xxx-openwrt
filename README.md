@@ -1,6 +1,6 @@
 # Amlogic / Rockchip / Allwinner OpenWrt
 
-[ophub/amlogic-s9xxx-openwrt](https://github.com/ophub/amlogic-s9xxx-openwrt) 的单 rootfs fork。官方 OpenWrt 最新 `v25.12.x`。内核、u-boot 和机型库仍跟 ophub。
+[ophub/amlogic-s9xxx-openwrt](https://github.com/ophub/amlogic-s9xxx-openwrt) 的单 rootfs fork。官方 OpenWrt 最新稳定版，每月 1 日自动编译，新大版本发布后也自动跟上。内核、u-boot 和机型库每周跟 ophub，`passwall2` 编译前先合并 `main`。
 
 | 分支 | 里面有什么 | 在线升级认的发布 |
 |---|---|---|
@@ -14,3 +14,5 @@
 不要从 ophub 的双 rootfs 布局原地迁移。升级前拔掉安装盘。不要改机型的 bootloader 保留区（N1 是 800 MiB）。
 
 `passwall2` 镜像的 AdGuard 先在 `:3000` 完成向导（DNS 端口填 5353），再执行 `series-adguard enable`。
+
+新大版本编译失败时，在仓库变量里设 `OPENWRT_SERIES`（如 `v25.12`）暂时停在旧大版本，修好后删掉。

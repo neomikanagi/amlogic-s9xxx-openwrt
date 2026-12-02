@@ -1,9 +1,10 @@
 #============================================================================================
-# Build OpenWrt (official openwrt_main) for Amlogic / Rockchip / Allwinner boxes in the cloud.
+# Build OpenWrt (newest official stable release) for Amlogic / Rockchip / Allwinner boxes.
 #
-#   * compiles OpenWrt `main` with config/openwrt_main/config (upstream, untouched) plus
-#     custom/openwrt_main/config.fragment (this fork: no ttyd / samba4 / frp, + docker,
-#     HomeProxy, ...) and packages it with ophub's kernel + u-boot (./remake)
+#   * compiles the newest OpenWrt release tag with config/openwrt_main/config (upstream) plus
+#     custom/openwrt_main/config.fragment (this fork: no ttyd / samba4 / frp, + docker) and
+#     custom/openwrt_main/proxy.fragment (this branch's proxy), and packages it with ophub's kernel
+#     + u-boot (./remake). config/openwrt_main is only ophub's directory name.
 #   * images: *-sysupgrade.img.gz, single rootfs layout, see README.md
 #   * monthly (1st, 02:00 UTC) with the repository variables below, or by hand with any
 #     LAN IP / board
@@ -11,7 +12,7 @@
 #     (new LAN IP, other boards, newer ophub kernel) in about ten minutes
 #
 # Repository variables (Settings -> Secrets and variables -> Actions -> Variables) used by the
-# scheduled run: OPENWRT_IP, OPENWRT_BOARD, OPENWRT_KERNEL, KERNEL_USAGE.
+# scheduled run: OPENWRT_IP, OPENWRT_BOARD, OPENWRT_KERNEL, KERNEL_USAGE, OPENWRT_SERIES.
 #============================================================================================
 
 name: Build OpenWrt
@@ -110,6 +111,7 @@ env:
   OPENWRT_KERNEL: ${{ inputs.openwrt_kernel || vars.OPENWRT_KERNEL || '6.12.y' }}
   REPACK_ONLY: ${{ inputs.repack_only && 'true' || 'false' }}
   KERNEL_USAGE: ${{ inputs.kernel_usage || vars.KERNEL_USAGE || 'flippy' }}
+  OPENWRT_SERIES: ${{ vars.OPENWRT_SERIES }} # empty = follow the newest stable series
   AUTO_KERNEL: ${{ github.event_name == 'workflow_dispatch' && !inputs.auto_kernel && 'false' || 'true' }}
   USE_CCACHE: ${{ github.event_name == 'workflow_dispatch' && !inputs.use_ccache && 'false' || 'true' }}
   OPENWRT_SIZE: ${{ inputs.openwrt_size || '256/1024' }}
@@ -207,21 +209,20 @@ jobs:
           echo "status=success" >> ${GITHUB_OUTPUT}
 
       # ------------------------------------------------------------- compile ---
-      - name: Clone OpenWrt source (main)
+      - name: Clone the newest OpenWrt release
         id: codes
         if: ${{ env.REPACK_ONLY != 'true' }}
         working-directory: /builder
         run: |
-          # Newest official v25.12.x tag. The local branch name is what
-          # luci-app-amlogic later uses to recognise this repo's releases.
+          # Newest official stable tag (OPENWRT_SERIES holds it to one series).
+          # Online-update matching is set by custom/openwrt_main/diy-part3.sh.
           . ${{ github.workspace }}/scripts/series-lib.sh
           TAG=$(series_latest_tag https://github.com/openwrt/openwrt.git "${SERIES_LINE}")
-          [ -n "${TAG}" ] || { echo "::error::no ${SERIES_LINE}* tag"; exit 1; }
+          [ -n "${TAG}" ] || { echo "::error::no ${SERIES_LINE:-stable} tag"; exit 1; }
           git clone -q --depth=1 --branch="${TAG}" https://github.com/openwrt/openwrt openwrt
           PROXY=$(tr -d '[:space:]' < ${{ github.workspace }}/custom/proxy)
           case "${PROXY}" in
-            homeproxy) git -C openwrt checkout -B openwrt_main ;;
-            passwall2) git -C openwrt checkout -B passwall2 ;;
+            homeproxy | passwall2) ;;
             *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
           esac
           ln -sf /builder/openwrt ${{ github.workspace }}/openwrt

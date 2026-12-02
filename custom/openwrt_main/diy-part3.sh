@@ -16,11 +16,22 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 # HomeProxy is not in the OpenWrt feeds. The passwall2 branch adds its feeds
 # before `feeds update` and does not clone this tree.
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=../../scripts/series-lib.sh
+source "${REPO}/scripts/series-lib.sh"
 PROXY="$(tr -d '[:space:]' < "${REPO}/custom/proxy")"
-if [[ "${PROXY}" == homeproxy ]]; then
-    rm -rf package/homeproxy
-    git clone -q --depth=1 https://github.com/immortalwrt/homeproxy.git package/homeproxy
-fi
+case "${PROXY}" in
+    homeproxy) BRANCH=main; series_add_homeproxy "${PWD}" ;;
+    passwall2) BRANCH=passwall2 ;;
+    *) die "custom/proxy must be homeproxy or passwall2" ;;
+esac
+
+# luci-app-amlogic updates from releases whose tag contains _openwrt_<branch>_;
+# remake builds that string from DISTRIB_SOURCEBRANCH, which upstream's
+# diy-part2.sh hard-codes as 'main'. Without this a passwall2 box would
+# "update" itself to the HomeProxy image.
+REL="package/base-files/files/etc/openwrt_release"
+sedx "${REL}" "s/^DISTRIB_SOURCEBRANCH=.*/DISTRIB_SOURCEBRANCH='${BRANCH}'/" "DISTRIB_SOURCEBRANCH='${BRANCH}'"
+[[ "$(grep -c '^DISTRIB_SOURCEBRANCH=' "${REL}")" == 1 ]] || die "expected one DISTRIB_SOURCEBRANCH in ${REL}"
 
 # luci-app-dockerman depends on ttyd (container console). ttyd is removed from this fork, so
 # drop the dependency; everything else of dockerman works, only the console button does not.

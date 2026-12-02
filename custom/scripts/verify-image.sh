@@ -157,7 +157,10 @@ need_text usr/share/rpcd/ucode/luci.amlogic "'p3/'"
 no_text usr/share/rpcd/ucode/luci.amlogic "'p4/'"
 need_text usr/share/amlogic/amlogic_check_firmware.sh '${PARTITION_NAME}3'
 need_text etc/config/amlogic "github.com/${GITHUB_REPOSITORY:-neomikanagi/amlogic-s9xxx-openwrt}"
-need_text etc/config/amlogic "_openwrt_main_"
+case "${PROXY}" in
+    passwall2) need_text etc/config/amlogic "amlogic_firmware_tag '_openwrt_passwall2_'" ;;
+    *) need_text etc/config/amlogic "amlogic_firmware_tag '_openwrt_main_'" ;;
+esac
 need_text etc/sysctl.d/12-ophub.conf 'tcp_congestion_control=bbr'
 [[ -x "${R}/etc/init.d/ophub-resize" ]] || fail "ophub-resize is not executable"
 [[ -x "${R}/etc/uci-defaults/99-ophub-defaults" ]] || fail "99-ophub-defaults is not executable"
