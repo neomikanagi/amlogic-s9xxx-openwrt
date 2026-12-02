@@ -7,7 +7,7 @@ forbid luci-app-frpc luci-i18n-frpc-zh-cn frpc luci-app-frps luci-i18n-frps-zh-c
 forbid luci-app-attendedsysupgrade luci-i18n-attendedsysupgrade-zh-cn attendedsysupgrade-common
 forbid dnsmasq
 require docker dockerd docker-compose containerd runc luci-app-dockerman luci-i18n-dockerman-zh-cn
-require luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box ip-full kmod-nft-tproxy kmod-tun
+require kmod-nft-tproxy kmod-tun
 require kmod-wireguard wireguard-tools python3-light ucode ucode-mod-fs
 require luci-app-ddns luci-i18n-ddns-zh-cn ddns-scripts ddns-scripts-services
 require dnsmasq-full kmod-tcp-bbr kmod-zram zram-swap

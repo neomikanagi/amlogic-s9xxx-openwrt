@@ -65,13 +65,8 @@ CONFIG_DOCKER_NET_MACVLAN=y
 CONFIG_DOCKER_STO_EXT4=y
 CONFIG_DOCKER_STO_BTRFS=y
 
-# HomeProxy + sing-box (HomeProxy comes from immortalwrt/homeproxy, see diy-part3.sh)
-CONFIG_PACKAGE_luci-app-homeproxy=y
-CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y
-CONFIG_PACKAGE_sing-box=y
-CONFIG_SINGBOX_WITH_DHCP=y
-# CONFIG_SINGBOX_WITH_TAILSCALE is not set
-# ip-tiny has no "ip tuntap", which HomeProxy's init needs for its tun route
+# Proxy packages are in proxy.fragment, so the two branches can differ.
+# ip-tiny has no "ip tuntap", which both proxy inits need.
 CONFIG_PACKAGE_ip-full=y
 CONFIG_PACKAGE_kmod-nft-tproxy=y
 CONFIG_PACKAGE_kmod-tun=y

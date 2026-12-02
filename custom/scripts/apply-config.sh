@@ -12,6 +12,15 @@ OWRT="${1:?usage: apply-config.sh <openwrt-dir> [fragment] [packages.check]}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FRAGMENT="${2:-${HERE}/../openwrt_main/config.fragment}"
 CHECK="${3:-${HERE}/../openwrt_main/packages.check}"
+PROXY="$(tr -d '[:space:]' < "${HERE}/../proxy")"
+case "${PROXY}" in
+    homeproxy | passwall2) ;;
+    *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
+esac
+cat "${FRAGMENT}" "${HERE}/../openwrt_main/proxy.fragment" > /tmp/series.fragment
+FRAGMENT=/tmp/series.fragment
+cat "${CHECK}" "${HERE}/../openwrt_main/proxy.check" > /tmp/series.check
+CHECK=/tmp/series.check
 
 cd "${OWRT}"
 [[ -f .config ]] || { echo "::error::no .config in ${PWD}"; exit 1; }

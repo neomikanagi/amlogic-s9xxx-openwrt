@@ -102,7 +102,13 @@ else
     fail "no apk database at /lib/apk/db/installed"
 fi
 
-for f in usr/bin/dockerd usr/bin/docker usr/bin/sing-box etc/init.d/dockerd etc/config/homeproxy \
+PROXY="$(tr -d '[:space:]' < "${REPO}/custom/proxy")"
+case "${PROXY}" in
+    homeproxy) proxy_files="usr/bin/sing-box etc/config/homeproxy" ;;
+    passwall2) proxy_files="usr/bin/xray etc/config/passwall2 usr/sbin/series-adguard" ;;
+    *) fail "custom/proxy must be homeproxy or passwall2"; proxy_files="" ;;
+esac
+for f in usr/bin/dockerd usr/bin/docker etc/init.d/dockerd ${proxy_files} \
     lib/upgrade/platform.sh etc/init.d/ophub-resize etc/rc.d/S99ophub-resize etc/sysctl.d/12-ophub.conf \
     etc/uci-defaults/99-ophub-defaults lib/upgrade/keep.d/ophub \
     usr/sbin/openwrt-install-amlogic usr/sbin/openwrt-tf usr/sbin/openwrt-update-amlogic \

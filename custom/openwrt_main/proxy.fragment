@@ -1,0 +1,9 @@
+# HomeProxy (sing-box). diy-part3.sh clones its repo; it is not in the official feeds.
+CONFIG_PACKAGE_luci-app-homeproxy=y
+CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y
+CONFIG_PACKAGE_sing-box=y
+CONFIG_SINGBOX_WITH_DHCP=y
+# CONFIG_SINGBOX_WITH_TAILSCALE is not set
+# CONFIG_PACKAGE_luci-app-passwall2 is not set
+# CONFIG_PACKAGE_xray-core is not set
+# CONFIG_PACKAGE_adguardhome is not set

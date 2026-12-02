@@ -13,9 +13,14 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # ---------------------------------------------------------------- packages ---
-# HomeProxy is not in the OpenWrt feeds; it lives in its own repo.
-rm -rf package/homeproxy
-git clone -q --depth=1 https://github.com/immortalwrt/homeproxy.git package/homeproxy
+# HomeProxy is not in the OpenWrt feeds. The passwall2 branch adds its feeds
+# before `feeds update` and does not clone this tree.
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PROXY="$(tr -d '[:space:]' < "${REPO}/custom/proxy")"
+if [[ "${PROXY}" == homeproxy ]]; then
+    rm -rf package/homeproxy
+    git clone -q --depth=1 https://github.com/immortalwrt/homeproxy.git package/homeproxy
+fi
 
 # luci-app-dockerman depends on ttyd (container console). ttyd is removed from this fork, so
 # drop the dependency; everything else of dockerman works, only the console button does not.
@@ -27,10 +32,10 @@ sed -i -E '/^[[:space:]]*\+ttyd[[:space:]]*\\?[[:space:]]*$/d' "${DM}"
 # --------------------------------------------------------- base-files tweaks ---
 CFG="package/base-files/files/bin/config_generate"
 # NTP pool -> reachable public servers
-sedx "${CFG}" 's/0\.openwrt\.pool\.ntp\.org/time.windows.com/' time.windows.com
-sedx "${CFG}" 's/1\.openwrt\.pool\.ntp\.org/time.apple.com/' time.apple.com
-sedx "${CFG}" 's/2\.openwrt\.pool\.ntp\.org/time.google.com/' time.google.com
-sedx "${CFG}" 's/3\.openwrt\.pool\.ntp\.org/time.cloudflare.com/' time.cloudflare.com
+sedx "${CFG}" 's/0\.openwrt\.pool\.ntp\.org/162.159.200.123/' 162.159.200.123
+sedx "${CFG}" 's/1\.openwrt\.pool\.ntp\.org/216.239.35.0/' 216.239.35.0
+sedx "${CFG}" 's/2\.openwrt\.pool\.ntp\.org/ntp.nict.jp/' ntp.nict.jp
+sedx "${CFG}" 's/3\.openwrt\.pool\.ntp\.org/162.159.200.1/' 162.159.200.1
 
 # ------------------------------------------------ luci-app-amlogic (single rootfs) ---
 # The data partition is p3 now (there is no second rootfs), upstream says p4 everywhere.

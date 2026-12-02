@@ -1,0 +1,2 @@
+require luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box ip-full
+forbid luci-app-passwall2 xray-core adguardhome

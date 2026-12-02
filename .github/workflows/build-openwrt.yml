@@ -212,10 +212,22 @@ jobs:
         if: ${{ env.REPACK_ONLY != 'true' }}
         working-directory: /builder
         run: |
-          git clone -q --single-branch --depth=1 --branch=main https://github.com/openwrt/openwrt openwrt
+          # Newest official v25.12.x tag. The local branch name is what
+          # luci-app-amlogic later uses to recognise this repo's releases.
+          . ${{ github.workspace }}/scripts/series-lib.sh
+          TAG=$(series_latest_tag https://github.com/openwrt/openwrt.git "${SERIES_LINE}")
+          [ -n "${TAG}" ] || { echo "::error::no ${SERIES_LINE}* tag"; exit 1; }
+          git clone -q --depth=1 --branch="${TAG}" https://github.com/openwrt/openwrt openwrt
+          PROXY=$(tr -d '[:space:]' < ${{ github.workspace }}/custom/proxy)
+          case "${PROXY}" in
+            homeproxy) git -C openwrt checkout -B openwrt_main ;;
+            passwall2) git -C openwrt checkout -B passwall2 ;;
+            *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
+          esac
           ln -sf /builder/openwrt ${{ github.workspace }}/openwrt
           echo "REPO_URL=https://github.com/openwrt/openwrt" >> ${GITHUB_ENV}
-          echo "REPO_BRANCH=main" >> ${GITHUB_ENV}
+          echo "REPO_BRANCH=${PROXY}" >> ${GITHUB_ENV}
+          echo "OPENWRT_TAG=${TAG}" >> ${GITHUB_ENV}
           echo "OPENWRT_COMMIT=$(git -C openwrt rev-parse --short HEAD)" >> ${GITHUB_ENV}
           df -hT ${PWD}
 
@@ -223,6 +235,9 @@ jobs:
         if: ${{ env.REPACK_ONLY != 'true' }}
         run: |
           [[ -f "config/${SOURCE_BRANCH}/feeds.conf.default" ]] && cp -f config/${SOURCE_BRANCH}/feeds.conf.default openwrt/feeds.conf.default
+          if [[ "$(tr -d '[:space:]' < custom/proxy)" == passwall2 ]]; then
+            bash scripts/passwall2-feeds.sh openwrt
+          fi
           chmod +x config/${SOURCE_BRANCH}/diy-part1.sh
           cd openwrt/
           ${{ github.workspace }}/config/${SOURCE_BRANCH}/diy-part1.sh
@@ -306,7 +321,13 @@ jobs:
         run: |
           # newest release of this repository that carries a *rootfs.tar.gz
           tag=""
-          for t in $(gh release list --repo "${GITHUB_REPOSITORY}" --limit 30 --json tagName -q '.[].tagName' | grep '^OpenWrt_openwrt_main_'); do
+          PROXY=$(tr -d '[:space:]' < custom/proxy)
+          case "${PROXY}" in
+            homeproxy) PREFIX=OpenWrt_openwrt_main_ ;;
+            passwall2) PREFIX=OpenWrt_openwrt_passwall2_ ;;
+            *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
+          esac
+          for t in $(gh release list --repo "${GITHUB_REPOSITORY}" --limit 30 --json tagName -q '.[].tagName' | grep "^${PREFIX}"); do
             if gh release view "${t}" --repo "${GITHUB_REPOSITORY}" --json assets -q '.assets[].name' | grep -q 'rootfs\.tar\.gz$'; then
               tag="${t}"; break
             fi
@@ -324,7 +345,15 @@ jobs:
 
       # ------------------------------------------------------------- package ---
       - name: Set the release tag
-        run: echo "build_tag=OpenWrt_${SOURCE_BRANCH}_${OPENWRT_STORAGE}_$(date +"%Y.%m")" >> ${GITHUB_ENV}
+        run: |
+          PROXY=$(tr -d '[:space:]' < custom/proxy)
+          case "${PROXY}" in
+            homeproxy) PREFIX=OpenWrt_openwrt_main_ ;;
+            passwall2) PREFIX=OpenWrt_openwrt_passwall2_ ;;
+            *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
+          esac
+          echo "RELEASE_PREFIX=${PREFIX}" >> ${GITHUB_ENV}
+          echo "build_tag=${PREFIX}${OPENWRT_TAG:-$(date +%Y.%m)}" >> ${GITHUB_ENV}
 
       - name: Upload the OpenWrt rootfs to the release
         uses: ophub/upload-to-releases@main
@@ -335,7 +364,7 @@ jobs:
           allow_updates: true
           remove_artifacts: false
           replaces_artifacts: true
-          make_latest: true
+          make_latest: ${{ github.ref_name == 'main' }}
           gh_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Prepare the files for the rootfs (installer, openwrt-tf, update wrapper)
@@ -382,7 +411,8 @@ jobs:
           images=(./*-sysupgrade.img.gz)
           [[ "${#images[@]}" -gt 0 ]] || { echo "::error::no image was produced"; exit 1; }
           for f in "${images[@]}"; do
-            sudo bash ${{ github.workspace }}/custom/scripts/verify-image.sh "${f}" "${{ github.workspace }}/custom/openwrt_main/packages.check"
+            cat ${{ github.workspace }}/custom/openwrt_main/packages.check ${{ github.workspace }}/custom/openwrt_main/proxy.check > /tmp/series.check
+            sudo bash ${{ github.workspace }}/custom/scripts/verify-image.sh "${f}" /tmp/series.check
           done
           sha256sum ./*-sysupgrade.img.gz > sha256sums
           cat sha256sums
@@ -397,16 +427,16 @@ jobs:
           allow_updates: true
           remove_artifacts: false
           replaces_artifacts: true
-          make_latest: true
+          make_latest: ${{ github.ref_name == 'main' }}
           gh_token: ${{ secrets.GITHUB_TOKEN }}
           body: |
-            ### OpenWrt (official `main`) for Amlogic / Rockchip / Allwinner boxes
+            ### OpenWrt `${{ env.OPENWRT_TAG }}` for Amlogic / Rockchip / Allwinner boxes
             | | |
             |---|---|
             | Default IP | `${{ env.OPENWRT_IP }}` |
             | Login | `root` / `password` |
             | Time zone / language | Asia/Tokyo / 简体中文 |
-            | Source | [openwrt/openwrt](https://github.com/openwrt/openwrt) `main` ${{ env.OPENWRT_COMMIT }} |
+            | Source | [openwrt/openwrt](https://github.com/openwrt/openwrt) `${{ env.OPENWRT_TAG }}` ${{ env.OPENWRT_COMMIT }} |
             | Boards | `${{ env.OPENWRT_BOARD }}` |
 
             ### Which file
@@ -430,7 +460,7 @@ jobs:
         continue-on-error: true
         with:
           keep_latest: 6
-          delete_tag_pattern: OpenWrt_openwrt_main_
+          delete_tag_pattern: ${{ env.RELEASE_PREFIX }}
           delete_tags: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

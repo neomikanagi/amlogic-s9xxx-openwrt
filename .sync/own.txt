@@ -7,4 +7,3 @@ custom
 files
 scripts
 README.md
-HANDOFF.md
