@@ -83,14 +83,14 @@ Actions → **Build OpenWrt** → Run workflow：
 
 `repack_only` 会重新应用本提交的 `files/` 覆盖层和安装/升级补丁，成品检查确保升级 hook 与本提交一致；不会重编软件包，包选择或源码改动仍须完整编译。
 
-每月 1 日 02:00 UTC 自动编译一次。定时任务用仓库变量（Settings → Secrets and variables → Actions → Variables）：
+每月 1 日 02:00 UTC 自动编译一次，同一时刻 [Build passwall2](.github/workflows/build-passwall2.yml) 拉起 `passwall2` 分支（标签 `OpenWrt_passwall2_*`，不标 Latest）。定时任务用仓库变量（Settings → Secrets and variables → Actions → Variables）：
 `OPENWRT_IP`、`OPENWRT_BOARD`、`OPENWRT_KERNEL`、`KERNEL_USAGE`；没设置就用上面的默认值（`s905d_s912-phicomm-t1`，`6.12.y` + `flippy`）。
 构建前会检查参数；打包后会打开每个镜像检查（`custom/scripts/verify-image.sh`：分区只有 p1/p2、没有被删的包、docker/HomeProxy 在、补丁已生效…），任何一项不过就不发布。
 只保留最近 6 个 release。
 
 ## 跟随上游
 
-`scripts/sync-upstream.sh`（每周一由 [Sync upstream](.github/workflows/sync-upstream.yml) 运行，也可手动 `scripts/sync-upstream.sh --push`）：
+`scripts/sync-upstream.sh`（每周一由 [Sync upstream](.github/workflows/sync-upstream.yml) 跑在 `main`，由 [Sync passwall2](.github/workflows/sync-passwall2.yml) 跑在 `passwall2`；也可手动 `scripts/sync-upstream.sh --push`，推的是当前分支）：
 
 * 本仓库 = **上游当前的树 + 自己的路径**，没有合并冲突：`.sync/own.txt` 里的路径永远保持本仓库的版本，`.sync/drop.txt` 里的上游路径每次同步后删掉，其余全部换成上游最新（上游新增、删除都会跟上）。
 * 对上游文件的改动不做"改过的副本"，而是在**构建时**对刚下载的上游文件做带断言的小改动（`custom/openwrt_main/*.sh`、`custom/patches/*.patch`），所以上游修了 bug 会自动带进来；改不动了就在构建/同步时报错（开 issue），不会悄悄发出半成品。

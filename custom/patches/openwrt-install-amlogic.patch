@@ -5,8 +5,8 @@
  done
  
 -# you can change ROOT size(MB) >= 320
--ROOT1="1280"
--ROOT2="1280"
+-ROOT1="1536"
+-ROOT2="1536"
 +# Single rootfs layout (no A/B pair): p1 BOOT | p2 ROOTFS | p3 shared data (rest of the disk).
 +# ROOT size (MiB): at least the size of the root partition of the image we are running from,
 +# default 1024 so later images may grow; override with: OPENWRT_ROOT_MB=2048 openwrt-install-amlogic ...

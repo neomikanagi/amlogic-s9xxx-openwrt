@@ -1,0 +1,65 @@
+name: Sync passwall2
+
+# Follow ophub on the passwall2 branch. .sync/own.txt paths stay as they are on
+# that branch, so PassWall2 settings are not replaced by main or by upstream.
+# GitHub runs this schedule only while main is the default branch.
+
+on:
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      build_after:
+        description: "Start a passwall2 build when the sync changed something the build uses"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: sync-passwall2
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout passwall2
+        uses: actions/checkout@v6
+        with:
+          ref: passwall2
+          fetch-depth: 0
+
+      - name: Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Sync passwall2 with upstream
+        id: sync
+        run: bash scripts/sync-upstream.sh --push
+
+      - name: Do the patches in custom/ still apply?
+        id: patches
+        if: ${{ steps.sync.outputs.changed == 'true' }}
+        continue-on-error: true
+        run: bash scripts/check-patches.sh
+
+      - name: Open an issue when a patch broke
+        if: ${{ steps.patches.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --repo "${GITHUB_REPOSITORY}" \
+            --title "passwall2: a patch in custom/ no longer applies" \
+            --body "The weekly passwall2 sync pulled upstream changes and \`scripts/check-patches.sh\` fails (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}). Builds stop at the same step until \`custom/patches/*.patch\` / \`custom/openwrt_main/stage-rootfs-files.sh\` are re-based."
+
+      - name: Build when the sync changed something the build uses
+        if: ${{ steps.sync.outputs.relevant == 'true' && steps.patches.outcome == 'success' && inputs.build_after != false }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build-openwrt.yml --repo "${GITHUB_REPOSITORY}" --ref passwall2

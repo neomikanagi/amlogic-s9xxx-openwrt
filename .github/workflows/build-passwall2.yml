@@ -1,0 +1,22 @@
+name: Build passwall2
+
+# GitHub runs schedules only on the default branch. This starts the passwall2
+# branch's own build-openwrt.yml. Releases stay OpenWrt_passwall2_* and are not
+# marked Latest. Repository variables supply IP / board / kernel, same as main.
+
+on:
+  schedule:
+    - cron: "0 2 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Start the passwall2 build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build-openwrt.yml --repo "${GITHUB_REPOSITORY}" --ref passwall2
