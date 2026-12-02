@@ -1,9 +1,26 @@
-# HomeProxy (sing-box). diy-part3.sh clones its repo; it is not in the official feeds.
-CONFIG_PACKAGE_luci-app-homeproxy=y
-CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y
-CONFIG_PACKAGE_sing-box=y
-CONFIG_SINGBOX_WITH_DHCP=y
-# CONFIG_SINGBOX_WITH_TAILSCALE is not set
-# CONFIG_PACKAGE_luci-app-passwall2 is not set
-# CONFIG_PACKAGE_xray-core is not set
-# CONFIG_PACKAGE_adguardhome is not set
+# PassWall2 (Xray) + AdGuard Home. Feeds are added before `feeds update`.
+CONFIG_PACKAGE_luci-app-passwall2=y
+CONFIG_PACKAGE_luci-i18n-passwall2-zh-cn=y
+CONFIG_PACKAGE_luci-app-passwall2_Basic_Core_Xray=y
+# CONFIG_PACKAGE_luci-app-passwall2_Basic_Core_All is not set
+# CONFIG_PACKAGE_luci-app-passwall2_Basic_Core_SingBox is not set
+CONFIG_PACKAGE_luci-app-passwall2_Nftables_Transparent_Proxy=y
+# CONFIG_PACKAGE_luci-app-passwall2_Iptables_Transparent_Proxy is not set
+# CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_Haproxy is not set
+# CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_Shadowsocks_Rust_Client is not set
+# CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_Shadowsocks_Rust_Server is not set
+# CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_ShadowsocksR_Libev_Client is not set
+# CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_ShadowsocksR_Libev_Server is not set
+# CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_Simple_Obfs is not set
+# CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_V2ray_Plugin is not set
+CONFIG_PACKAGE_xray-core=y
+# CONFIG_PACKAGE_sing-box is not set
+# CONFIG_PACKAGE_luci-app-homeproxy is not set
+CONFIG_PACKAGE_chinadns-ng=y
+CONFIG_PACKAGE_geoview=y
+CONFIG_PACKAGE_v2ray-geoip=y
+CONFIG_PACKAGE_v2ray-geosite=y
+CONFIG_PACKAGE_adguardhome=y
+CONFIG_PACKAGE_lyaml=y
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_bind-dig=y
