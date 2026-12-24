@@ -9,6 +9,6 @@ forbid dnsmasq
 require docker dockerd docker-compose containerd runc luci-app-dockerman luci-i18n-dockerman-zh-cn
 require kmod-nft-tproxy kmod-tun
 require kmod-wireguard wireguard-tools python3-light ucode ucode-mod-fs
-require luci-app-ddns luci-i18n-ddns-zh-cn ddns-scripts ddns-scripts-services
+require luci-app-ddns luci-i18n-ddns-zh-cn ddns-scripts ddns-scripts-services ddns-scripts-cloudflare
 require dnsmasq-full kmod-tcp-bbr kmod-zram zram-swap
 require luci-app-amlogic btrfs-progs dosfstools parted losetup uuidgen lsblk blkid
