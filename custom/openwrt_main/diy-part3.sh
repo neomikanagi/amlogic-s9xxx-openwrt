@@ -21,7 +21,7 @@ source "${REPO}/scripts/series-lib.sh"
 PROXY="$(tr -d '[:space:]' < "${REPO}/custom/proxy")"
 case "${PROXY}" in
     homeproxy) BRANCH=main; series_add_homeproxy "${PWD}" ;;
-    passwall2) BRANCH=passwall2 ;;
+    passwall2) BRANCH=passwall2; series_passwall_newest_go "${PWD}" ;;
     *) die "custom/proxy must be homeproxy or passwall2" ;;
 esac
 

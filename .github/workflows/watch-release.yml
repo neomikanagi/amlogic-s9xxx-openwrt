@@ -30,13 +30,18 @@ jobs:
           . scripts/series-lib.sh
           tag=$(series_latest_tag https://github.com/openwrt/openwrt.git "$SERIES_LINE")
           [ -n "$tag" ] || { echo "::error::no official ${SERIES_LINE:-stable} tag"; exit 1; }
-          have=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName')
+          # The rootfs is uploaded before the images are packaged, so a release
+          # can exist without one. Only a release with an image counts.
+          released() {
+            gh release view "$1" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null \
+              | grep -q -- '-sysupgrade\.img\.gz$'
+          }
           since=$(date -u -d '3 days ago' +%Y-%m-%d)
           recent() { gh run list --repo "$GITHUB_REPOSITORY" --workflow "$1" --branch "$2" --created ">=$since" --json databaseId -q length; }
           echo "newest OpenWrt: $tag"
-          if grep -qx "${MAIN_RELEASE}${tag}" <<<"$have"; then echo "main: released"
+          if released "${MAIN_RELEASE}${tag}"; then echo "main: released"
           elif [ "$(recent "$BUILD" main)" != 0 ]; then echo "main: built recently, not starting again"
           else gh workflow run "$BUILD" --repo "$GITHUB_REPOSITORY" --ref main; echo "main: build started"; fi
-          if grep -qx "${PASSWALL2_RELEASE}${tag}" <<<"$have"; then echo "passwall2: released"
+          if released "${PASSWALL2_RELEASE}${tag}"; then echo "passwall2: released"
           elif [ "$(recent "$BUILD" passwall2)" != 0 ]; then echo "passwall2: built recently, not starting again"
           else gh workflow run build-passwall2.yml --repo "$GITHUB_REPOSITORY" --ref main; echo "passwall2: build started"; fi

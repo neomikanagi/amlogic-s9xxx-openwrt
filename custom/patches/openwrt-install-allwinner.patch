@@ -13,12 +13,12 @@
 @@ -174,16 +171,16 @@
      # Set partition size (Unit: MiB)
      BLANK1="16"
-     BOOT="256"
--    ROOT1="960"
--    ROOT2="960"
+     BOOT="384"
+-    ROOT1="1536"
+-    ROOT2="1536"
 +    # Single rootfs layout: p1 BOOT | p2 ROOTFS | p3 SHARE_DATA (rest of the disk).
 +    # (sysupgrade writes the image's p1/p2 as they are, so they must not be smaller than the image's)
-+    ROOT1="${OPENWRT_ROOT_MB:-1024}"
++    ROOT1="${OPENWRT_ROOT_MB:-1536}"
  
      # Format emmc disk
      echo -e "${INFO} Creating MBR partition table..."
