@@ -14,7 +14,13 @@ CONFIG_PACKAGE_luci-app-passwall2_Nftables_Transparent_Proxy=y
 # CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_Simple_Obfs is not set
 # CONFIG_PACKAGE_luci-app-passwall2_INCLUDE_V2ray_Plugin is not set
 CONFIG_PACKAGE_xray-core=y
-# CONFIG_PACKAGE_sing-box is not set
+# sing-box is not a PassWall2 core here: /etc/init.d/site-to-site runs it as the
+# carrier of the site WireGuard links. Without it those links do not come up.
+# (It is the PassWall feed's sing-box: its options are SING_BOX_BUILD_*, not SINGBOX_WITH_*.)
+CONFIG_PACKAGE_sing-box=y
+CONFIG_SING_BOX_BUILD_DHCP=y
+# CONFIG_SING_BOX_BUILD_ACME is not set
+# CONFIG_SING_BOX_BUILD_TAILSCALE is not set
 # CONFIG_PACKAGE_luci-app-homeproxy is not set
 CONFIG_PACKAGE_chinadns-ng=y
 CONFIG_PACKAGE_geoview=y

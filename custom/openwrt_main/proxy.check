@@ -1,2 +1,2 @@
-require luci-app-passwall2 luci-i18n-passwall2-zh-cn xray-core adguardhome chinadns-ng
-forbid luci-app-homeproxy sing-box luci-app-passwall2_Iptables_Transparent_Proxy
+require luci-app-passwall2 luci-i18n-passwall2-zh-cn xray-core sing-box adguardhome chinadns-ng
+forbid luci-app-homeproxy luci-app-passwall2_Iptables_Transparent_Proxy
