@@ -22,6 +22,11 @@ CONFIG_SING_BOX_BUILD_DHCP=y
 # CONFIG_SING_BOX_BUILD_ACME is not set
 # CONFIG_SING_BOX_BUILD_TAILSCALE is not set
 # CONFIG_PACKAGE_luci-app-homeproxy is not set
+# Hysteria 2 server. It runs as the official program next to Xray.
+CONFIG_PACKAGE_hysteria=y
+# Tor client for .onion names. "tor" is the full build, so bridges work too.
+CONFIG_PACKAGE_tor=y
+CONFIG_PACKAGE_tor-geoip=y
 CONFIG_PACKAGE_chinadns-ng=y
 CONFIG_PACKAGE_geoview=y
 CONFIG_PACKAGE_v2ray-geoip=y

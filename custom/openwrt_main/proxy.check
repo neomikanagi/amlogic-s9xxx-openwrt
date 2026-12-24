@@ -1,2 +1,2 @@
-require luci-app-passwall2 luci-i18n-passwall2-zh-cn xray-core sing-box adguardhome chinadns-ng
+require luci-app-passwall2 luci-i18n-passwall2-zh-cn xray-core sing-box adguardhome chinadns-ng hysteria tor tor-geoip
 forbid luci-app-homeproxy luci-app-passwall2_Iptables_Transparent_Proxy
