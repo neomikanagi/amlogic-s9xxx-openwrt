@@ -105,7 +105,8 @@ fi
 PROXY="$(tr -d '[:space:]' < "${REPO}/custom/proxy")"
 case "${PROXY}" in
     homeproxy) proxy_files="usr/bin/sing-box etc/config/homeproxy" ;;
-    passwall2) proxy_files="usr/bin/xray etc/config/passwall2 usr/sbin/series-adguard" ;;
+    # /etc/config/passwall2 does not exist yet: its uci-defaults script copies the template on first boot.
+    passwall2) proxy_files="usr/bin/xray usr/share/passwall2/0_default_config etc/uci-defaults/luci-app-passwall2 usr/sbin/series-adguard" ;;
     *) fail "custom/proxy must be homeproxy or passwall2"; proxy_files="" ;;
 esac
 for f in usr/bin/dockerd usr/bin/docker etc/init.d/dockerd ${proxy_files} \
