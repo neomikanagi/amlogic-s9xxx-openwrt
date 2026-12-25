@@ -344,6 +344,8 @@ jobs:
           echo "REPO_URL=https://github.com/openwrt/openwrt" >> ${GITHUB_ENV}
           echo "REPO_BRANCH=main" >> ${GITHUB_ENV}
           echo "OPENWRT_COMMIT=(rootfs of ${tag})" >> ${GITHUB_ENV}
+          # Same version, same release: without this the images land in a release named after the month.
+          echo "OPENWRT_TAG=${tag#"${PREFIX}"}" >> ${GITHUB_ENV}
           echo "status=success" >> ${GITHUB_OUTPUT}
 
       # ------------------------------------------------------------- package ---
