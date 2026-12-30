@@ -102,14 +102,11 @@ else
     fail "no apk database at /lib/apk/db/installed"
 fi
 
-PROXY="$(tr -d '[:space:]' < "${REPO}/custom/proxy")"
-case "${PROXY}" in
-    homeproxy) proxy_files="usr/bin/sing-box etc/config/homeproxy" ;;
-    # /etc/config/passwall2 does not exist yet: its uci-defaults script copies the template on first boot.
-    passwall2) proxy_files="usr/bin/xray usr/share/passwall2/0_default_config etc/uci-defaults/luci-app-passwall2 usr/sbin/series-adguard" ;;
-    *) fail "custom/proxy must be homeproxy or passwall2"; proxy_files="" ;;
-esac
-for f in usr/bin/dockerd usr/bin/docker etc/init.d/dockerd ${proxy_files} \
+# PassWall2 creates /etc/config/passwall2 from its template on first boot.
+for f in usr/bin/dockerd usr/bin/docker etc/init.d/dockerd \
+    usr/bin/sing-box etc/config/homeproxy usr/bin/xray \
+    usr/share/passwall2/0_default_config etc/uci-defaults/luci-app-passwall2 \
+    usr/bin/AdGuardHome usr/sbin/series-adguard usr/share/openwrt-series/adguard-config.lua \
     lib/upgrade/platform.sh etc/init.d/ophub-resize etc/rc.d/S99ophub-resize etc/sysctl.d/12-ophub.conf \
     etc/uci-defaults/99-ophub-defaults lib/upgrade/keep.d/ophub \
     usr/sbin/openwrt-install-amlogic usr/sbin/openwrt-tf usr/sbin/openwrt-update-amlogic \
@@ -158,10 +155,7 @@ need_text usr/share/rpcd/ucode/luci.amlogic "'p3/'"
 no_text usr/share/rpcd/ucode/luci.amlogic "'p4/'"
 need_text usr/share/amlogic/amlogic_check_firmware.sh '${PARTITION_NAME}3'
 need_text etc/config/amlogic "github.com/${GITHUB_REPOSITORY:-neomikanagi/amlogic-s9xxx-openwrt}"
-case "${PROXY}" in
-    passwall2) need_text etc/config/amlogic "amlogic_firmware_tag '_openwrt_passwall2_'" ;;
-    *) need_text etc/config/amlogic "amlogic_firmware_tag '_openwrt_main_'" ;;
-esac
+need_text etc/config/amlogic "amlogic_firmware_tag '_openwrt_main_'"
 need_text etc/sysctl.d/12-ophub.conf 'tcp_congestion_control=bbr'
 [[ -x "${R}/etc/init.d/ophub-resize" ]] || fail "ophub-resize is not executable"
 [[ -x "${R}/etc/uci-defaults/99-ophub-defaults" ]] || fail "99-ophub-defaults is not executable"

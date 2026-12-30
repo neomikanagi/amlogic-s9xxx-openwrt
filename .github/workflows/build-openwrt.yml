@@ -3,7 +3,7 @@
 #
 #   * compiles the newest OpenWrt release tag with config/openwrt_main/config (upstream) plus
 #     custom/openwrt_main/config.fragment (this fork: no ttyd / samba4 / frp, + docker) and
-#     custom/openwrt_main/proxy.fragment (this branch's proxy), and packages it with ophub's kernel
+#     custom/openwrt_main/proxy.fragment (HomeProxy, PassWall2 and AdGuard Home), and packages it with ophub's kernel
 #     + u-boot (./remake). config/openwrt_main is only ophub's directory name.
 #   * images: *-sysupgrade.img.gz, single rootfs layout, see README.md
 #   * monthly (1st, 02:00 UTC) with the repository variables below, or by hand with any
@@ -97,16 +97,15 @@ on:
 permissions:
   contents: write
 
-# One queue per branch. GitHub keeps a single waiting run per group and cancels
-# the older one, so a shared queue could drop a build.
 concurrency:
-  group: build-openwrt-${{ github.ref_name }}
+  group: build-openwrt
   cancel-in-progress: false
 
 env:
   TZ: Etc/UTC
   CCACHE_DIR: /builder/openwrt/.ccache
   SOURCE_BRANCH: openwrt_main # = config/<dir>
+  RELEASE_PREFIX: OpenWrt_openwrt_main_unified_ # never repack a HomeProxy-only rootfs
   # ---- resolved inputs (a scheduled run has none: fall back to repository variables) ----
   OPENWRT_IP: ${{ inputs.openwrt_ip || vars.OPENWRT_IP || '10.10.10.1' }}
   OPENWRT_BOARD: ${{ inputs.openwrt_board || vars.OPENWRT_BOARD || 's905d_s912-phicomm-t1' }}
@@ -222,14 +221,9 @@ jobs:
           TAG=$(series_latest_tag https://github.com/openwrt/openwrt.git "${SERIES_LINE}")
           [ -n "${TAG}" ] || { echo "::error::no ${SERIES_LINE:-stable} tag"; exit 1; }
           git clone -q --depth=1 --branch="${TAG}" https://github.com/openwrt/openwrt openwrt
-          PROXY=$(tr -d '[:space:]' < ${{ github.workspace }}/custom/proxy)
-          case "${PROXY}" in
-            homeproxy | passwall2) ;;
-            *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
-          esac
           ln -sf /builder/openwrt ${{ github.workspace }}/openwrt
           echo "REPO_URL=https://github.com/openwrt/openwrt" >> ${GITHUB_ENV}
-          echo "REPO_BRANCH=${PROXY}" >> ${GITHUB_ENV}
+          echo "REPO_BRANCH=main" >> ${GITHUB_ENV}
           echo "OPENWRT_TAG=${TAG}" >> ${GITHUB_ENV}
           echo "OPENWRT_COMMIT=$(git -C openwrt rev-parse --short HEAD)" >> ${GITHUB_ENV}
           df -hT ${PWD}
@@ -238,9 +232,7 @@ jobs:
         if: ${{ env.REPACK_ONLY != 'true' }}
         run: |
           [[ -f "config/${SOURCE_BRANCH}/feeds.conf.default" ]] && cp -f config/${SOURCE_BRANCH}/feeds.conf.default openwrt/feeds.conf.default
-          if [[ "$(tr -d '[:space:]' < custom/proxy)" == passwall2 ]]; then
-            bash scripts/passwall2-feeds.sh openwrt
-          fi
+          bash scripts/passwall2-feeds.sh openwrt
           chmod +x config/${SOURCE_BRANCH}/diy-part1.sh
           cd openwrt/
           ${{ github.workspace }}/config/${SOURCE_BRANCH}/diy-part1.sh
@@ -324,13 +316,7 @@ jobs:
         run: |
           # newest release of this repository that carries a *rootfs.tar.gz
           tag=""
-          PROXY=$(tr -d '[:space:]' < custom/proxy)
-          case "${PROXY}" in
-            homeproxy) PREFIX=OpenWrt_openwrt_main_ ;;
-            passwall2) PREFIX=OpenWrt_openwrt_passwall2_ ;;
-            *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
-          esac
-          for t in $(gh release list --repo "${GITHUB_REPOSITORY}" --limit 30 --json tagName -q '.[].tagName' | grep "^${PREFIX}"); do
+          for t in $(gh release list --repo "${GITHUB_REPOSITORY}" --limit 30 --json tagName -q '.[].tagName' | grep "^${RELEASE_PREFIX}"); do
             if gh release view "${t}" --repo "${GITHUB_REPOSITORY}" --json assets -q '.assets[].name' | grep -q 'rootfs\.tar\.gz$'; then
               tag="${t}"; break
             fi
@@ -345,20 +331,13 @@ jobs:
           echo "REPO_BRANCH=main" >> ${GITHUB_ENV}
           echo "OPENWRT_COMMIT=(rootfs of ${tag})" >> ${GITHUB_ENV}
           # Same version, same release: without this the images land in a release named after the month.
-          echo "OPENWRT_TAG=${tag#"${PREFIX}"}" >> ${GITHUB_ENV}
+          echo "OPENWRT_TAG=${tag#"${RELEASE_PREFIX}"}" >> ${GITHUB_ENV}
           echo "status=success" >> ${GITHUB_OUTPUT}
 
       # ------------------------------------------------------------- package ---
       - name: Set the release tag
         run: |
-          PROXY=$(tr -d '[:space:]' < custom/proxy)
-          case "${PROXY}" in
-            homeproxy) PREFIX=OpenWrt_openwrt_main_ ;;
-            passwall2) PREFIX=OpenWrt_openwrt_passwall2_ ;;
-            *) echo "::error::custom/proxy must be homeproxy or passwall2"; exit 1 ;;
-          esac
-          echo "RELEASE_PREFIX=${PREFIX}" >> ${GITHUB_ENV}
-          echo "build_tag=${PREFIX}${OPENWRT_TAG:-$(date +%Y.%m)}" >> ${GITHUB_ENV}
+          echo "build_tag=${RELEASE_PREFIX}${OPENWRT_TAG}" >> ${GITHUB_ENV}
 
       - name: Upload the OpenWrt rootfs to the release
         uses: ophub/upload-to-releases@main
@@ -457,7 +436,7 @@ jobs:
             `BOOT (fat32) | ROOTFS (btrfs, zstd) | SHARED data = rest of the disk`. Docker's data-root is on the data partition.
 
             ### Included
-            Docker + docker-compose + LuCI Dockerman, HomeProxy (sing-box), dnsmasq-full, BBR, zram swap (half of RAM), btrfs/zstd. Removed: ttyd, Samba 4, FRP client/server, attended sysupgrade.
+            Docker + docker-compose + LuCI Dockerman, HomeProxy (sing-box), PassWall2 (Xray), AdGuard Home, dnsmasq-full, BBR, zram swap (half of RAM), btrfs/zstd. Removed: ttyd, Samba 4, FRP client/server, attended sysupgrade.
 
       - name: Prune old releases
         uses: dev-drprasad/delete-older-releases@v0.3.4

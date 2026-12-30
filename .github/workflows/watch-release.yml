@@ -20,8 +20,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       OPENWRT_SERIES: ${{ vars.OPENWRT_SERIES }}
-      MAIN_RELEASE: OpenWrt_openwrt_main_
-      PASSWALL2_RELEASE: OpenWrt_openwrt_passwall2_
+      MAIN_RELEASE: OpenWrt_openwrt_main_unified_
       BUILD: build-openwrt.yml
     steps:
       - uses: actions/checkout@v6
@@ -42,6 +41,3 @@ jobs:
           if released "${MAIN_RELEASE}${tag}"; then echo "main: released"
           elif [ "$(recent "$BUILD" main)" != 0 ]; then echo "main: built recently, not starting again"
           else gh workflow run "$BUILD" --repo "$GITHUB_REPOSITORY" --ref main; echo "main: build started"; fi
-          if released "${PASSWALL2_RELEASE}${tag}"; then echo "passwall2: released"
-          elif [ "$(recent "$BUILD" passwall2)" != 0 ]; then echo "passwall2: built recently, not starting again"
-          else gh workflow run build-passwall2.yml --repo "$GITHUB_REPOSITORY" --ref main; echo "passwall2: build started"; fi

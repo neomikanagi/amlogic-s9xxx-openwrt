@@ -13,24 +13,16 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # ---------------------------------------------------------------- packages ---
-# HomeProxy is not in the OpenWrt feeds. The passwall2 branch adds its feeds
-# before `feeds update` and does not clone this tree.
+# PassWall feeds were installed before this step. HomeProxy is a separate checkout.
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../../scripts/series-lib.sh
 source "${REPO}/scripts/series-lib.sh"
-PROXY="$(tr -d '[:space:]' < "${REPO}/custom/proxy")"
-case "${PROXY}" in
-    homeproxy) BRANCH=main; series_add_homeproxy "${PWD}" ;;
-    passwall2) BRANCH=passwall2; series_passwall_newest_go "${PWD}" ;;
-    *) die "custom/proxy must be homeproxy or passwall2" ;;
-esac
+series_add_homeproxy "${PWD}"
+series_passwall_newest_go "${PWD}"
 
-# luci-app-amlogic updates from releases whose tag contains _openwrt_<branch>_;
-# remake builds that string from DISTRIB_SOURCEBRANCH, which upstream's
-# diy-part2.sh hard-codes as 'main'. Without this a passwall2 box would
-# "update" itself to the HomeProxy image.
+# Keep online updates compatible with existing main installations.
 REL="package/base-files/files/etc/openwrt_release"
-sedx "${REL}" "s/^DISTRIB_SOURCEBRANCH=.*/DISTRIB_SOURCEBRANCH='${BRANCH}'/" "DISTRIB_SOURCEBRANCH='${BRANCH}'"
+sedx "${REL}" "s/^DISTRIB_SOURCEBRANCH=.*/DISTRIB_SOURCEBRANCH='main'/" "DISTRIB_SOURCEBRANCH='main'"
 [[ "$(grep -c '^DISTRIB_SOURCEBRANCH=' "${REL}")" == 1 ]] || die "expected one DISTRIB_SOURCEBRANCH in ${REL}"
 
 # luci-app-dockerman depends on ttyd (container console). ttyd is removed from this fork, so
